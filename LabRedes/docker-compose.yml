@@ -1,0 +1,54 @@
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: gameops-prometheus
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  node-exporter:
+    image: prom/node-exporter
+    container_name: gameops-node-exporter
+    ports:
+      - "9101:9100"
+
+  loki:
+    image: grafana/loki:3.6.7
+    container_name: gameops-loki
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./monitoring/loki/local-config.yml:/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+
+  promtail:
+    image: grafana/promtail:3.6.7
+    container_name: gameops-promtail
+    volumes:
+      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./app/logs:/var/log/gameops
+    command: -config.file=/etc/promtail/promtail-config.yaml
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana
+    container_name: gameops-grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/dashboard_files:/etc/grafana/dashboards
+
+  app:
+    build: ./app
+    container_name: gameops-arena-app
+    ports:
+      - "3003:4000"
+    volumes:
+      - ./app/logs:/app/logs
+      - ./app/data:/app/data
+    restart: unless-stopped

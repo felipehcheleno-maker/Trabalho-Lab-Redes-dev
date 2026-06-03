@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameOps Arena | Observabilidade</title>
+  <link rel="stylesheet" href="assets/css/arena.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side-panel">
+      <div class="brand">
+        <span class="brand-icon">🎮</span>
+        <div>
+          <h1>GameOps Arena</h1>
+          <p>CRUD gamer + SRE lab</p>
+        </div>
+      </div>
+      <div class="server-chip"><span id="status-dot" class="pulse"></span><span id="status-text">checando arena...</span></div>
+      <nav id="main-menu" class="hidden">
+        <button class="nav-btn active" data-screen="catalog">Biblioteca</button>
+        <button class="nav-btn" data-screen="players">Players</button>
+        <button class="nav-btn" data-screen="ops">Observabilidade</button>
+      </nav>
+      <button id="logout-btn" class="ghost hidden" onclick="session.close()">Sair da arena</button>
+    </aside>
+
+    <main class="content">
+      <section id="login-card" class="login-card">
+        <div class="hero-copy">
+          <p class="eyebrow">Prática 01 • Gerência de Redes</p>
+          <h2>Gerenciamento de jogos com métricas, logs e incidentes.</h2>
+          <p>Aplicação Node.js com login, CRUD, Prometheus, Loki, Promtail, Grafana e Docker Compose.</p>
+        </div>
+        <div class="auth-box">
+          <div class="switcher">
+            <button class="switch active" data-auth="login">Entrar</button>
+            <button class="switch" data-auth="signup">Cadastrar</button>
+          </div>
+          <div id="login-form" class="form-stack">
+            <input id="login-nick" placeholder="Nickname">
+            <input id="login-pass" type="password" placeholder="Senha">
+            <button onclick="session.login()">Iniciar sessão</button>
+          </div>
+          <div id="signup-form" class="form-stack hidden">
+            <input id="signup-nick" placeholder="Nickname">
+            <input id="signup-email" type="email" placeholder="E-mail">
+            <input id="signup-pass" type="password" placeholder="Senha">
+            <button onclick="session.signup()">Criar player</button>
+          </div>
+          <div id="auth-message" class="message"></div>
+        </div>
+      </section>
+
+      <section id="app-area" class="hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Logado como <span id="player-name">player</span></p>
+            <h2>Central de controle gamer</h2>
+          </div>
+          <button onclick="window.open('/metrics', '_blank')">Abrir /metrics</button>
+        </header>
+
+        <section id="catalog-screen" class="screen">
+          <div class="kpi-grid">
+            <article><span>Jogos</span><strong id="kpi-games">-</strong></article>
+            <article><span>Avaliações</span><strong id="kpi-notes">-</strong></article>
+            <article><span>Jogando</span><strong id="kpi-playing">-</strong></article>
+            <article><span>Favoritos</span><strong id="kpi-favorites">-</strong></article>
+          </div>
+
+          <div class="panel wide">
+            <h3>Novo jogo</h3>
+            <div class="game-form">
+              <input id="game-title" placeholder="Título">
+              <input id="game-genre" placeholder="Gênero">
+              <input id="game-platform" placeholder="Plataforma">
+              <input id="game-studio" placeholder="Estúdio">
+              <input id="game-year" type="number" placeholder="Ano">
+              <select id="game-status">
+                <option>Na biblioteca</option>
+                <option>Jogando</option>
+                <option>Finalizado</option>
+                <option>Pausado</option>
+                <option>Abandonado</option>
+              </select>
+              <input id="game-progress" type="number" min="0" max="100" placeholder="Progresso %">
+              <input id="game-hours" type="number" min="0" step="0.5" placeholder="Horas">
+              <button onclick="library.addGame()">Salvar jogo</button>
+            </div>
+          </div>
+
+          <div class="panel wide table-wrap">
+            <h3>Biblioteca</h3>
+            <table>
+              <thead><tr><th>★</th><th>Título</th><th>Gênero</th><th>Plataforma</th><th>Estúdio</th><th>Status</th><th>%</th><th>Horas</th><th>Nota</th><th>Ações</th></tr></thead>
+              <tbody id="games-table"></tbody>
+            </table>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <h3>Avaliação rápida</h3>
+              <select id="note-game"></select>
+              <input id="note-score" type="number" min="0" max="10" value="8">
+              <input id="note-text" placeholder="Comentário">
+              <button onclick="library.addNote()">Registrar nota</button>
+            </div>
+            <div class="panel">
+              <h3>Notas do jogo</h3>
+              <div id="notes-feed" class="terminal">Selecione ⭐ em algum jogo.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="players-screen" class="screen hidden">
+          <div class="panel wide">
+            <h3>Players cadastrados</h3>
+            <div class="game-form compact">
+              <input id="new-player-nick" placeholder="Novo nickname">
+              <input id="new-player-email" type="email" placeholder="E-mail">
+              <button onclick="players.create()">Adicionar player</button>
+            </div>
+            <table>
+              <thead><tr><th>ID</th><th>Nickname</th><th>E-mail</th><th>Perfil</th><th>Criado em</th><th>Ações</th></tr></thead>
+              <tbody id="players-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ops-screen" class="screen hidden">
+          <div class="two-col">
+            <div class="panel">
+              <h3>Simulação de incidentes</h3>
+              <button class="danger" onclick="incidents.run('error-burst')">MATCHMAKING_ERROR</button>
+              <button class="warn" onclick="incidents.run('cpu-boss')">CPU_BOSS_FIGHT</button>
+              <button class="ghost" onclick="incidents.run('lag-spike')">LAG_SPIKE</button>
+              <div id="incident-feed" class="terminal"></div>
+            </div>
+            <div class="panel">
+              <h3>Checklist do monitoramento</h3>
+              <div class="terminal">
+                Grafana: http://localhost:3001<br>
+                Prometheus: http://localhost:9090<br>
+                Loki/Promtail: logs JSON com eventos GAME_CREATED, LOGIN_FAILED e MATCHMAKING_ERROR.<br>
+                Métrica percentual no dashboard: GameOps Error Rate %.
+              </div>
+              <button onclick="ops.check()">Verificar health</button>
+              <div id="health-feed" class="terminal mini"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script src="assets/js/arena.js"></script>
+</body>
+</html>

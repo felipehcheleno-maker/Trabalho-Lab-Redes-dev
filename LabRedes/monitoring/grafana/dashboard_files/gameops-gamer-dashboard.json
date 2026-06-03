@@ -1,0 +1,105 @@
+{
+  "title": "🎮 GameOps Arena - Dashboard Gamer",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "style": "dark",
+  "tags": [
+    "gameops",
+    "gamer",
+    "pratica-01"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "🎮 GameOps Error Rate %",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(gameops_http_requests_total{status=~\"5..\"}[5m])) / sum(rate(gameops_http_requests_total[5m])) * 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "⚔️ Erros por minuto",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(gameops_http_requests_total{status=~\"4..|5..\"}[1m])) * 60",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "🧨 Incidentes simulados",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "sum by (kind) (increase(gameops_incidents_total[5m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "📝 Logs em tempo real - eventos gamer",
+      "type": "logs",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "{job=\"gameops-arena\"} | json | event =~ \"GAME_CREATED|LOGIN_FAILED|MATCHMAKING_ERROR|CPU_BOSS_FIGHT|LAG_SPIKE\"",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
